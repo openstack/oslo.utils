@@ -111,12 +111,10 @@ def is_valid_ipv4(address: str | None, strict: bool = True) -> bool:
     """Verify that address represents a valid IPv4 address.
 
     :param address: Value to verify
-    :type address: string
     :param strict: flag allowing users to restrict validation
         to IP addresses in presentation format (``a.b.c.d``) as opposed to
         address format (``a.b.c.d``, ``a.b.c``, ``a.b``, ``a``).
-    :type flags: bool
-    :returns: bool
+    :returns: True if the value is a valid IPv4 address. False otherwise.
 
     .. versionadded:: 1.1
     .. versionchanged:: 4.8.0
@@ -138,8 +136,7 @@ def is_valid_ipv6(address: str | None) -> bool:
     """Verify that address represents a valid IPv6 address.
 
     :param address: Value to verify
-    :type address: string
-    :returns: bool
+    :returns: True if the value is a valid IPv6 address. False otherwise.
 
     .. versionadded:: 1.1
     """
@@ -162,8 +159,7 @@ def get_noscope_ipv6(address: str) -> str:
     """Take an IPv6 address and trim scope out if present.
 
     :param address: Value to change
-    :type address: string
-    :returns: string
+    :returns: IPv6 address without scope
 
     .. versionadded: 7.3.0:
     """
@@ -177,8 +173,7 @@ def is_valid_cidr(address: str) -> bool:
     """Verify that address represents a valid CIDR address.
 
     :param address: Value to verify
-    :type address: string
-    :returns: bool
+    :returns: True if the value is a valid CIDR address. False otherwise.
 
     .. versionadded:: 3.8
     """
@@ -202,8 +197,7 @@ def is_valid_ipv6_cidr(address: str) -> bool:
     """Verify that address represents a valid IPv6 CIDR address.
 
     :param address: address to verify
-    :type address: string
-    :returns: true if address is valid, false otherwise
+    :returns: True if address is valid, False otherwise
 
     .. versionadded:: 3.17
     """
@@ -322,8 +316,7 @@ def escape_ipv6(address: str) -> str:
     """Escape an IP address in square brackets if IPv6
 
     :param address: address to optionaly escape
-    :type address: string
-    :returns: string
+    :returns: escaped IP address
 
     .. versionadded:: 3.29.0
     """
@@ -336,8 +329,7 @@ def is_valid_ip(address: str | None) -> bool:
     """Verify that address represents a valid IP address.
 
     :param address: Value to verify
-    :type address: string
-    :returns: bool
+    :returns: True if the value is a valid ip, False otherwise.
 
     .. versionadded:: 1.1
     """
@@ -366,7 +358,7 @@ def _is_int_in_range(value: int, start: int, end: int) -> bool:
     :param value: value to verify
     :param start: start number of range
     :param end: end number of range
-    :returns: bool
+    :returns: True if value is within the range, False otherwise.
     """
     try:
         val = int(value)
@@ -390,7 +382,7 @@ def is_valid_icmp_type(type: int) -> bool:
     """Verify if ICMP type is valid.
 
     :param type: ICMP *type* field can only be a valid integer
-    :returns: bool
+    :returns: True if type is a valid ICMP type, False otherwise.
 
     ICMP *type* field can be valid integer having a value of 0
     up to and including 255.
@@ -402,7 +394,7 @@ def is_valid_icmp_code(code: int | None) -> bool:
     """Verify if ICMP code is valid.
 
     :param code: ICMP *code* field can be valid integer or None
-    :returns: bool
+    :returns: True if code is a valid ICMP code, False otherwise.
 
     ICMP *code* field can be either None or valid integer having
     a value of 0 up to and including 255.

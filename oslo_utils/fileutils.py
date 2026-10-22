@@ -132,7 +132,7 @@ def compute_file_checksum(
     :param algorithm: The hash algorithm name to use. For example, 'md5',
      'sha256', 'sha512' and so on. Default is 'sha256'. Refer to
      hashlib.algorithms_available for available algorithms
-    :return: Hex digest string of the checksum
+    :returns: Hex digest string of the checksum
 
     .. versionadded:: 3.31.0
     """
@@ -184,7 +184,7 @@ def is_json(file_path: str) -> bool:
 
     :param file_path: The file path to check
 
-    :returns: bool
+    :returns: True if the file is of json type. False otherwise.
 
     """
     with open(file_path) as fh:
@@ -206,7 +206,7 @@ def is_yaml(file_path: str) -> bool:
 
     :param file_path: The file path to check
 
-    :returns: bool
+    :returns: True if the file is of yaml type. False otherwise.
 
     """
     with open(file_path) as fh:

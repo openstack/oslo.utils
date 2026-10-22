@@ -27,8 +27,7 @@ def generate_uuid(dashed: bool = True) -> str:
     """Creates a random uuid string.
 
     :param dashed: Generate uuid with dashes or not
-    :type dashed: bool
-    :returns: string
+    :returns: UUID string
     """
     if dashed:
         return str(uuid.uuid4())
@@ -49,8 +48,7 @@ def is_uuid_like(val: Any) -> bool:
     """Returns validation of a value as a UUID.
 
     :param val: Value to verify
-    :type val: string
-    :returns: bool
+    :returns: True if val is a valid UUID. False otherwise.
 
     .. versionchanged:: 1.1.1
        Support non-lowercase UUIDs.

@@ -103,11 +103,9 @@ def warn_eventlet_not_patched(
                                      'psycopg', 'select', 'socket', 'thread',
                                      'time'] (where 'all' has an inherent
                                      special meaning).
-    :type expected_patched_modules: list/tuple/iterable
     :param what: string to merge into the warnings message to identify
                  what is being checked (used in forming the emitted warnings
                  message).
-    :type what: string
     """
     if not expected_patched_modules:
         expanded_patched_modules = set(_ALL_PATCH.copy())

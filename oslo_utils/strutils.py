@@ -230,7 +230,6 @@ def is_valid_boolstr(value: Any) -> bool:
     """Check if the provided string is a valid bool string or not.
 
     :param value: value to verify
-    :type value: string
     :returns: true if value is boolean string, false otherwise
 
     .. versionadded:: 3.17
@@ -605,8 +604,7 @@ def is_int_like(val: Any) -> bool:
     """Check if a value looks like an integer with base 10.
 
     :param val: Value to verify
-    :type val: string
-    :returns: bool
+    :returns: True if val is a valid interger. False otherwise.
 
     .. versionadded:: 1.1
     """
@@ -665,7 +663,7 @@ def validate_integer(
     :param name: name of the integer
     :param min_value: min_value of the integer
     :param max_value: max_value of the integer
-    :returns: integer
+    :returns: converted integer value
     :raises: ValueError if value is an invalid integer
 
     .. versionadded:: 3.33
