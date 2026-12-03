@@ -13,6 +13,7 @@
 #    under the License.
 
 from unittest import mock
+import warnings
 
 import fixtures
 
@@ -30,6 +31,80 @@ class Fail2(excutils.CausedByException):
 
 
 class CausedByTest(test_base.BaseTestCase):
+    def test_native_cause(self):
+        cause = ValueError("inner")
+        try:
+            raise Fail1("outer") from cause
+        except Fail1 as exc:
+            self.assertIs(cause, exc.cause)
+            self.assertEqual("outer\n  ValueError: inner", exc.pformat())
+            self.assertEqual(exc.pformat(), str(exc))
+            self.assertEqual(exc.pformat().encode('utf8'), bytes(exc))
+
+    def test_legacy_cause_precedence(self):
+        legacy = Fail2("legacy")
+        try:
+            raise Fail1("outer", cause=legacy) from ValueError("native")
+        except Fail1 as exc:
+            self.assertIs(legacy, exc.cause)
+            self.assertEqual("outer\n  Fail2: legacy", exc.pformat())
+
+    def test_cause_assignment(self):
+        native = ValueError("native")
+        exc = Fail1("outer")
+        exc.__cause__ = native
+        legacy = Fail2("legacy")
+        exc.cause = legacy
+        self.assertIs(legacy, exc.cause)
+        exc.cause = None
+        self.assertIs(native, exc.cause)
+
+    def test_mixed_chain(self):
+        root = ValueError("root")
+        inner = Fail2("inner")
+        inner.__cause__ = root
+        middle = Fail1("middle", cause=inner)
+        outer = Fail1("outer")
+        outer.__cause__ = middle
+        self.assertEqual(
+            "outer\n  Fail1: middle\n    Fail2: inner\n      ValueError: root",
+            outer.pformat(),
+        )
+
+    def test_cyclic_chain(self):
+        outer = Fail1("outer")
+        inner = Fail2("inner", cause=outer)
+        outer.__cause__ = inner
+        self.assertEqual(
+            "outer\n  Fail2: inner\n    Fail1: outer", outer.pformat()
+        )
+
+    def test_no_cause(self):
+        exc = Fail1("outer")
+        self.assertIsNone(exc.cause)
+        self.assertEqual("outer", exc.pformat())
+
+    def test_implicit_context_not_formatted(self):
+        try:
+            try:
+                raise ValueError("inner")
+            except ValueError:
+                raise Fail1("outer")
+        except Fail1 as exc:
+            self.assertIsNotNone(exc.__context__)
+            self.assertIsNone(exc.cause)
+            self.assertEqual("outer", exc.pformat())
+
+    def test_raise_with_cause_deprecated(self):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always', DeprecationWarning)
+            with self.assertRaises(Fail1):
+                excutils.raise_with_cause(Fail1, "outer")
+        self.assertEqual(1, len(caught))
+        self.assertIs(DeprecationWarning, caught[0].category)
+        self.assertIn("raise ... from ...", str(caught[0].message))
+        self.assertEqual(__file__, caught[0].filename)
+
     def test_caused_by_explicit(self):
         e = self.assertRaises(
             Fail1,

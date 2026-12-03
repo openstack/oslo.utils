@@ -26,6 +26,7 @@ import sys
 import time
 import traceback
 import types
+import warnings
 from typing import Any, overload, NoReturn, Self, TypeAlias, TypeVar
 
 from oslo_utils import encodeutils
@@ -41,17 +42,12 @@ LOG = logging.getLogger(__name__)
 class CausedByException(Exception):
     """Base class for exceptions which have associated causes.
 
-    NOTE(harlowja): in later versions of python we can likely remove the need
-    to have a ``cause`` here as PY3+ have implemented :pep:`3134` which
-    handles chaining in a much more elegant manner.
-
     :param message: the exception message, typically some string that is
                     useful for consumers to view when debugging or analyzing
                     failures.
     :param cause: the cause of the exception being raised, when provided this
-                  should itself be an exception instance, this is useful for
-                  creating a chain of exceptions for versions of python where
-                  this is not yet implemented/supported natively.
+                  should itself be an exception instance. Native exception
+                  chaining with ``raise ... from ...`` is preferred.
 
     .. versionadded:: 2.4
     """
@@ -59,6 +55,17 @@ class CausedByException(Exception):
     def __init__(self, message: str, cause: Exception | None = None) -> None:
         super().__init__(message)
         self.cause = cause
+
+    @property
+    def cause(self) -> BaseException | None:
+        """The legacy cause, or the native explicitly chained cause."""
+        if self._cause is not None:
+            return self._cause
+        return self.__cause__
+
+    @cause.setter
+    def cause(self, cause: BaseException | None) -> None:
+        self._cause = cause
 
     def __bytes__(self) -> bytes:
         return self.pformat().encode("utf8")
@@ -124,17 +131,9 @@ class CausedByException(Exception):
 def raise_with_cause(
     exc_cls: type[Exception], message: str, *args: Any, **kwargs: Any
 ) -> NoReturn:
-    """Helper to raise + chain exceptions (when able) and associate a *cause*.
+    """Helper to raise and chain exceptions and associate a *cause*.
 
-    NOTE(harlowja): Since in py3.x exceptions can be chained (due to
-    :pep:`3134`) we should try to raise the desired exception with the given
-    *cause* (or extract a *cause* from the current stack if able) so that the
-    exception formats nicely in old and new versions of python. Since py2.x
-    does **not** support exception chaining (or formatting) the exception
-    class provided should take a ``cause`` keyword argument (which it may
-    discard if it wants) to its constructor which can then be
-    inspected/retained on py2.x to get *similar* information as would be
-    automatically included/obtainable in py3.x.
+    Use native exception chaining (``raise ... from ...``) instead.
 
     :param exc_cls: the exception class to raise (typically one derived
                     from :py:class:`.CausedByException` or equivalent).
@@ -147,7 +146,15 @@ def raise_with_cause(
                    exceptions constructor.
 
     .. versionadded:: 1.6
+
+    .. deprecated::
+       Use native exception chaining (``raise ... from ...``) instead.
     """
+    warnings.warn(
+        "raise_with_cause is deprecated. Use 'raise ... from ...' instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if 'cause' not in kwargs:
         exc_type, exc, exc_tb = sys.exc_info()
         try:
