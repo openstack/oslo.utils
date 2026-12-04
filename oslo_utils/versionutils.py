@@ -91,8 +91,7 @@ def convert_version_to_tuple(version_str: str) -> tuple[int, ...]:
 
     .. versionadded:: 2.0
     """
-    version_str = re.sub(r'(\d+)(a|alpha|b|beta|rc)\d+$', '\\1', version_str)
-    return tuple(int(part) for part in version_str.split('.'))
+    return packaging.version.Version(version_str).release
 
 
 class VersionPredicate:
