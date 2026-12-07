@@ -15,6 +15,7 @@
 
 from collections.abc import Generator
 from typing import Any
+import warnings
 
 
 def flatten_dict_to_keypairs(
@@ -24,7 +25,17 @@ def flatten_dict_to_keypairs(
 
     :param d: dictionaries which may be nested
     :param separator: symbol between names
+
+    .. deprecated::
+       This utility hasn't been actually used.
     """
+    warnings.warn(
+        "flatten_dict_to_keypairs is deprecated and will be removed in "
+        "a future release.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+
     for name, value in sorted(d.items()):
         if isinstance(value, dict):
             for subname, subvalue in flatten_dict_to_keypairs(

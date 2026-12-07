@@ -1,0 +1,7 @@
+---
+deprecations:
+  - |
+    The ``oslo_utils.dictutils.flatten_dict_to_keypairs`` method is now
+    deprecated and will be removed in a future release. Note that this is
+    the only method in the ``dictutils`` module, thus the module may be also
+    removed when the method is removed.
