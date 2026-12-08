@@ -26,7 +26,7 @@ import sys
 import time
 import traceback
 import types
-from typing import Any, overload, NoReturn, TypeAlias, TypeVar
+from typing import Any, overload, NoReturn, Self, TypeAlias, TypeVar
 
 from oslo_utils import encodeutils
 from oslo_utils import reflection
@@ -228,14 +228,14 @@ class save_and_reraise_exception:
             self.value = None
             self.tb = None
 
-    def capture(self, check: bool = True) -> 'save_and_reraise_exception':
+    def capture(self, check: bool = True) -> Self:
         type_, value, tb = sys.exc_info()
         if check and type_ is None and value is None:
             raise RuntimeError("There is no active exception to capture")
         self.type_, self.value, self.tb = (type_, value, tb)
         return self
 
-    def __enter__(self) -> 'save_and_reraise_exception':
+    def __enter__(self) -> Self:
         # TODO(harlowja): perhaps someday in the future turn check here
         # to true, because that is likely the desired intention, and doing
         # so ensures that people are actually using this correctly.
@@ -382,10 +382,10 @@ class exception_filter:
         ):
             functools.update_wrapper(self, should_ignore_ex)
 
-    def __get__(self, obj: Any, owner: Any) -> 'exception_filter':
+    def __get__(self, obj: Any, owner: Any) -> Self:
         return type(self)(self._should_ignore_ex.__get__(obj, owner))
 
-    def __enter__(self) -> 'exception_filter':
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(
