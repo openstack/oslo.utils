@@ -1,0 +1,12 @@
+---
+features:
+  - |
+    ``oslo_utils.excutils.CausedByException.cause`` now falls back to the
+    native ``__cause__`` attribute when no non-``None`` legacy cause is set.
+    Exceptions chained using ``raise ... from ...`` are therefore included
+    in ``pformat()``, ``str()`` and ``bytes()`` output. A legacy cause supplied
+    to the constructor or assigned to ``cause`` continues to take precedence.
+deprecations:
+  - |
+    ``oslo_utils.excutils.raise_with_cause`` is deprecated. Use native
+    exception chaining (``raise ... from ...``) instead.
