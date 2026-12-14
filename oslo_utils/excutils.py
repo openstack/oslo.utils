@@ -29,7 +29,6 @@ import types
 import warnings
 from typing import Any, overload, NoReturn, Self, TypeAlias, TypeVar
 
-from oslo_utils import encodeutils
 from oslo_utils import reflection
 from oslo_utils import timeutils
 
@@ -314,7 +313,7 @@ def forever_retry_uncaught_exceptions(*args: Any, **kwargs: Any) -> Any:
                 try:
                     return infunc(*args, **kwargs)
                 except Exception as exc:
-                    this_exc_message = encodeutils.exception_to_unicode(exc)
+                    this_exc_message = str(exc)
                     if this_exc_message == last_exc_message:
                         same_failure_count += 1
                     else:
