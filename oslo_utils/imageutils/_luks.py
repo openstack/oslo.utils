@@ -184,20 +184,19 @@ def _decrypt_aes_xts(
 ) -> bytes:
     """Decrypt data using AES-XTS mode, sector by sector.
 
-    For AES-256-XTS, we need a 512-bit (64-byte) key. LUKS doubles a
-    32-byte key by using it as both halves.
+    An XTS key is made of two equally sized AES keys, so the key passed
+    here already contains both halves: 32 bytes for AES-128-XTS (LUKS
+    ``key_bytes`` of 32) and 64 bytes for AES-256-XTS (``key_bytes`` of
+    64). The key is used as-is.
 
     :param encrypted_data: The encrypted data
     :param key: The encryption key
     :param start_sector: The starting sector number for tweak calculation
     :returns: The decrypted data
     """
-    if len(key) == 32:
-        xts_key = key + key
-    elif len(key) == 64:
-        xts_key = key
-    else:
+    if len(key) not in (32, 64):
         raise ValueError(f'Unexpected key length for XTS: {len(key)}')
+    xts_key = key
 
     result = bytearray()
 

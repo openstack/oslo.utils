@@ -1,0 +1,8 @@
+---
+fixes:
+  - |
+    Fixed decryption of LUKS version 1 images that use ``aes-xts-plain64``
+    with a 256-bit key (AES-128-XTS, ``key_bytes`` of 32 in the header). The
+    key was incorrectly doubled to 512 bits, so master key verification failed
+    and a valid passphrase was rejected. Images created with a 512-bit key
+    (AES-256-XTS) were not affected.

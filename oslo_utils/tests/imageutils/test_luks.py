@@ -396,6 +396,27 @@ class TestDecryptData(test_base.BaseTestCase):
         decrypted = _luks.decrypt_data(encrypted, key, 'aes', 'xts-plain64')
         self.assertEqual(plaintext, decrypted)
 
+    def test_xts_128_known_vector(self):
+        # IEEE 1619-2007 XTS-AES-128 test vector 1. A 32-byte key is
+        # two AES-128 keys and must be used as-is, not doubled.
+        result = _luks.decrypt_data(
+            bytes.fromhex(
+                '917cf69ebd68b2ec9b9fe9a3eadda692'
+                'cd43d2f59598ed858c02c2652fbf922e'
+            ),
+            b'\x00' * 32,
+            'aes',
+            'xts-plain64',
+        )
+        self.assertEqual(b'\x00' * 32, result)
+
+    def test_xts_128_round_trip(self):
+        key = os.urandom(32)
+        plaintext = os.urandom(512 * 2)
+        encrypted = _encrypt_xts(plaintext, key)
+        decrypted = _luks.decrypt_data(encrypted, key, 'aes', 'xts-plain64')
+        self.assertEqual(plaintext, decrypted)
+
     def test_xts_multiple_sectors(self):
         key = os.urandom(64)
         plaintext = os.urandom(512 * 4)
@@ -690,6 +711,20 @@ class TestRecoverMasterKey(test_base.BaseTestCase):
     def test_correct_passphrase(self):
         passphrase = b'correct-passphrase'
         data = self._make_luks_test_data(passphrase=passphrase)
+        result = _luks.recover_master_key(
+            passphrase,
+            data['header'],
+            data['header_data'],
+            data['active_slot'],
+            data['encrypted_key_material'],
+        )
+        self.assertEqual(data['master_key'], result)
+
+    def test_correct_passphrase_aes_128_xts(self):
+        # cryptsetup --key-size 256 with xts gives key_bytes=32, which
+        # is AES-128-XTS.
+        passphrase = b'correct-passphrase'
+        data = self._make_luks_test_data(passphrase=passphrase, key_bytes=32)
         result = _luks.recover_master_key(
             passphrase,
             data['header'],
