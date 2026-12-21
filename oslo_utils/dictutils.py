@@ -36,9 +36,16 @@ def flatten_dict_to_keypairs(
         stacklevel=2,
     )
 
+    yield from _flatten_dict_to_keypairs(d, separator)
+
+
+def _flatten_dict_to_keypairs(
+    d: dict[str, Any],
+    separator: str,
+) -> Generator[tuple[str, Any], None, None]:
     for name, value in sorted(d.items()):
         if isinstance(value, dict):
-            for subname, subvalue in flatten_dict_to_keypairs(
+            for subname, subvalue in _flatten_dict_to_keypairs(
                 value, separator
             ):
                 yield f'{name}{separator}{subname}', subvalue
