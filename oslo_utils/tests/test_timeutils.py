@@ -19,7 +19,6 @@ import time
 from unittest import mock
 
 import iso8601
-from testtools import matchers
 
 from oslo_utils.tests import base as test_base
 from oslo_utils import timeutils
@@ -149,7 +148,7 @@ class TimeUtilsTest(test_base.BaseTestCase):
 
         timeutils.set_time_override()
         overriden_now = timeutils.utcnow_ts()
-        self.assertThat(now, matchers.LessThan(overriden_now))
+        self.assertLess(now, overriden_now)
 
     def test_utcnow_ts(self):
         skynet_self_aware_ts = 872835240
@@ -499,8 +498,7 @@ class StopWatchTest(test_base.BaseTestCase):
         mock_now.side_effect = monotonic_iter(incr=0.2)
         watch = timeutils.StopWatch()
         watch.start()
-        matcher = matchers.GreaterThan(0.19)
-        self.assertThat(watch.elapsed(), matcher)
+        self.assertGreater(watch.elapsed(), 0.19)
 
     def test_no_elapsed(self):
         watch = timeutils.StopWatch()
@@ -528,8 +526,7 @@ class StopWatchTest(test_base.BaseTestCase):
         mock_now.side_effect = monotonic_iter()
         with timeutils.StopWatch() as watch:
             pass
-        matcher = matchers.GreaterThan(0.04)
-        self.assertThat(watch.elapsed(), matcher)
+        self.assertGreater(watch.elapsed(), 0.04)
 
     @mock.patch('oslo_utils.timeutils.now')
     def test_context_manager_splits(self, mock_now):
