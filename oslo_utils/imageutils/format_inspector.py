@@ -1172,14 +1172,12 @@ class VMDKInspector(FileInspector):
             LOG.warning('Unsupported VMDK format %r', self.vmdktype)
             return 0
 
-        sectors: int
-
         # If we have the descriptor, we definitely have the header
         _sig, _ver, _flags, sectors, _grain, _desc_sec, _desc_num = (
             struct.unpack('<IIIQQQQ', self.region('header').data[:44])
         )
 
-        return sectors * 512
+        return int(sectors * 512)
 
     def check_descriptor(self) -> None:
         if not self.desc_text:
@@ -1288,12 +1286,10 @@ class VDIInspector(FileInspector):
         if not self.region('header').complete:
             return False
 
-        signature: int
-
         (signature,) = struct.unpack(
             '<I', self.region('header').data[0x40:0x44]
         )
-        return signature == 0xBEDA107F
+        return int(signature) == 0xBEDA107F
 
     @property
     def virtual_size(self) -> int:
@@ -1302,9 +1298,8 @@ class VDIInspector(FileInspector):
         if not self.format_match:
             return 0
 
-        size: int
         (size,) = struct.unpack('<Q', self.region('header').data[0x170:0x178])
-        return size
+        return int(size)
 
 
 class ISOInspector(FileInspector):
@@ -1371,7 +1366,6 @@ class ISOInspector(FileInspector):
             return 0
 
         logical_block_size_data: bytes | bytearray
-        logical_block_size: int
 
         # The size in bytes of a logical block is stored at offset 128
         # and is 2 bytes long encoded in both little and big endian
@@ -1386,7 +1380,6 @@ class ISOInspector(FileInspector):
         )
 
         volume_space_size_data: bytes | bytearray
-        volume_space_size: int
 
         # The volume space size is the total number of logical blocks
         # and is stored at offset 80 and is 8 bytes long
@@ -1397,7 +1390,7 @@ class ISOInspector(FileInspector):
         # can use the first 4 bytes which are the little endian part
         (volume_space_size,) = struct.unpack('<L', volume_space_size_data[:4])
         # the virtual size is the volume space size * logical block size
-        return volume_space_size * logical_block_size
+        return int(volume_space_size * logical_block_size)
 
 
 # GPT is a superset of legacy MBR and we can detect the two with the same
